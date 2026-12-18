@@ -8,7 +8,7 @@
 <title>Mástil · Explorador de escalas</title>
 <meta name="claude:search" content="Explorador interactivo de escalas para guitarra en español: elige raíz, escala, afinación y número de trastes, y mira las notas en un mástil con posiciones por cajas, tres notas por cuerda o diagonales. Reproduce ejercicios (intervalos, grupos, arpegios, figuras barrocas, ritmos, legato, slides y bends) solo o con banda de acompañamiento, genera tablatura y la exporta a PDF. Incluye acordes diatónicos, escalas relacionadas y un modo para improvisar sobre una progresión de acordes (escrita, MusicXML o leída de una imagen), que marca en el mástil las notas de cada acorde y su escala, al estilo de practicar con iReal Pro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F3F5F4,#0F1514);--card:light-dark(#ffffff,#18211F);--ink:light-dark(#14201E,#E7EEEC);--mut:light-dark(#5B6866,#9AA9A6);--line:light-dark(#E1E6E4,#2A3633);--cy:light-dark(#0B7D6E,#13917F);--cyd:light-dark(#0B7D6E,#5FD3C0);--ac:#C9480B;--soft:light-dark(#E3F5F2,#123B35);--seg:light-dark(#E4E9E7,#222D2A)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -126,7 +126,7 @@ input[type=range]{accent-color:var(--cy);width:110px}
 </style>
 <section class="card" id="player" data-view="banda">
  <h2 style="margin-bottom:2px">Banda y reproducción</h2>
- <p class="hint" style="margin:0 0 12px">Versión 1.12 · estilos, batería grabada y mezclador</p>
+ <p class="hint" style="margin:0 0 12px">Versión 1.13 · cifrado estilo iReal, estilos y mezclador</p>
  <h3 style="margin:4px 0 8px;font-size:16px">Estilo</h3>
  <div class="stycards" id="stycards" role="radiogroup" aria-label="Estilo de la banda"></div>
  <div class="player">
@@ -176,7 +176,7 @@ textarea{width:100%;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1
 </style>
 <section class="card" id="impro" data-view="improvisar">
  <div class="tabhead"><h2>Improvisar sobre acordes</h2><div class="row" style="margin:0"><button class="btn" id="imgbtn">Leer imagen o PDF</button><button class="btn" id="xmlbtn">Importar MusicXML</button><input type="file" id="imgfile" accept="image/*,application/pdf" hidden><input type="file" id="xmlfile" accept=".musicxml,.xml,.mxl" hidden></div></div>
- <label class="f" style="margin-top:12px">Progresión: compases separados por | y % para repetir el anterior. Acepta Dm7, D-7, G7alt, C^7, Bh7, Fo7, A7b9…<textarea id="prog" rows="3" spellcheck="false"></textarea></label>
+ <label class="f" style="margin-top:12px">Progresión: compases separados por |, % repite el anterior y *A marca una sección. Acepta Dm7, D-7, G7alt, C^7, Bh7, Fo7, A7b9, C/E…<textarea id="prog" rows="3" spellcheck="false"></textarea></label>
  <p id="imsg" class="hint" role="status"></p>
  <div class="bars" id="bars"></div>
  <div class="row">
@@ -342,7 +342,7 @@ const EXS={run:{p:[0]},g3:{p:[0,1,2]},g4:{p:[0,1,2,3]},i2:{p:[0,2]},i3:{p:[0,3]}
 const EXNAME={run:'Escala completa',g3:'Grupos de 3',g4:'Grupos de 4',i2:'Terceras',i3:'Cuartas',i4:'Quintas',i5:'Sextas',i6:'Séptimas',i7:'Octavas',i8:'Novenas',tri:'Tríadas',sev:'Cuatríadas',groppo:'Groppo',circolo:'Circolo mezzo',tirata:'Tirata',camp:'Campanella',pedal:'Nota pedal'};
 const RHNAME={1:'Negras',2:'Corcheas',sw:'Corcheas con swing',3:'Tresillos',4:'Semicorcheas',6:'Seisillos',8:'Fusas',mix:'Mixto'};
 
-const DEF={root:'A',scale:SCALES.findIndex(s=>s.n.startsWith('Alterada')),tuning:0,custom:'E2 A2 D3 G3 B3 E4',frets:22,nota:'en',spell:'auto',sys:'all',pos:0,label:'note',dim:true,lefty:false,mode:'band',backing:'toV',bpm:120,metro:false,count:true,loop:false,vol:80,ex:'run',dir:'both',rh:'2',art:'pick',ctype:'sev',chord:null,prog:'| Dm7 | G7 | C^7 | % |\n| Eh7 | A7alt | D-7 | % |',impro:false,ci:0,zone:'all',imode:'scale',icomp:true,inext:true,bpb:4,ovr:{},style:'swing',compI:'auto',bassI:'auto',vDr:70,vBs:85,vCp:70,mix:null,ptab:'arp',srcm:'deg',sdeg:0,schord:'Cmaj7',tz:'5-9',atype:'sev',afrom:0,vt:'d2',vs:'all',vinv:'all',vsel:null,lt:'d2',ls:'all',cmpA:{k:'scale',r:'C',s:3,c:'Cmaj7'},cmpB:{k:'scale',r:'C',s:5,c:'C7'}};
+const DEF={root:'A',scale:SCALES.findIndex(s=>s.n.startsWith('Alterada')),tuning:0,custom:'E2 A2 D3 G3 B3 E4',frets:22,nota:'en',spell:'auto',sys:'all',pos:0,label:'note',dim:true,lefty:false,mode:'band',backing:'toV',bpm:120,metro:false,count:true,loop:false,vol:80,ex:'run',dir:'both',rh:'2',art:'pick',ctype:'sev',chord:null,prog:'*A | Dm7 | G7 | C^7 | % |\n| Eh7 | A7alt | D-7 | % |',impro:false,ci:0,zone:'all',imode:'scale',icomp:true,inext:true,bpb:4,ovr:{},style:'swing',compI:'auto',bassI:'auto',vDr:70,vBs:85,vCp:70,mix:null,ptab:'arp',srcm:'deg',sdeg:0,schord:'Cmaj7',tz:'5-9',atype:'sev',afrom:0,vt:'d2',vs:'all',vinv:'all',vsel:null,lt:'d2',ls:'all',cmpA:{k:'scale',r:'C',s:3,c:'Cmaj7'},cmpB:{k:'scale',r:'C',s:5,c:'C7'}};
 let st={...DEF};
 try{Object.assign(st,JSON.parse(localStorage.getItem('mastil-v1')||'{}'))}catch(e){}
 if((st.ver|0)<10){st.mode='band';st.icomp=true;st.ver=10}
@@ -605,11 +605,13 @@ function parseChord(tok){
 }
 let CL={bars:[],list:[],bad:[]};
 function parseProg(){
- const bars=[],bad=[];let prev=null;
- st.prog.replace(/\n/g,'|').split('|').map(s=>s.trim()).filter(Boolean).forEach(b=>{
-  if(/^(%|x|\/)$/i.test(b)){if(prev)bars.push(prev);return}
+ const bars=[],bad=[];let prev=null,pend=null;
+ st.prog.replace(/\n/g,'|').split('|').map(s=>s.trim()).forEach(b=>{
+  let sec=null;b=b.replace(/(^|\s)(?:\*([A-Za-z])|\[([A-Za-z])\])(?=\s|$)/g,(_,s,a,c)=>{sec=(a||c).toUpperCase();return s}).trim();
+  if(!b){pend=sec||pend;return}
+  if(/^(%|x|\/)$/i.test(b)){if(prev){const r=prev.slice();r.rep=true;r.sec=sec||pend;pend=null;bars.push(r)}return}
   const cs=b.split(/\s+/).filter(t=>!/^(n\.?c\.?|\/|-|\[|\])$/i.test(t)).map(t=>{const c=parseChord(t);if(!c)bad.push(t);return c}).filter(Boolean);
-  if(cs.length){bars.push(cs);prev=cs}});
+  if(cs.length){cs.sec=sec||pend;pend=null;bars.push(cs);prev=cs}});
  const list=[];bars.forEach((cs,bi)=>cs.forEach((c,j)=>list.push({...c,bar:bi,j,beats:st.bpb/cs.length})));
  CL={bars,list,bad};
 }
@@ -623,14 +625,25 @@ function improNow(){
  let next=null;if(st.inext&&CL.list.length>1){const n=CL.list[(i+1)%CL.list.length];if(n.txt!==c.txt||n.bar!==c.bar)next=new Set((st.imode==='guide'?guides(n.tones):n.tones).map(t=>(n.pc+t)%12))}
  return{map,next};
 }
+const REPSIGN='<svg class="rsign" viewBox="0 0 40 30" aria-hidden="true"><path d="M8 27L32 3" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="10" cy="8" r="3.2" fill="currentColor"/><circle cx="30" cy="22" r="3.2" fill="currentColor"/></svg>';
+function chordHTML(tok){const m=String(tok).match(/^([A-Ga-g])([#b♯♭]?)(.*?)(?:\/([A-Ga-g])([#b♯♭]?))?$/);if(!m)return esc(tok);
+ const acc=/[#♯]/.test(m[2])?'♯':m[2]?'♭':'';
+ let q=m[3].replace(/♯/g,'#').replace(/♭/g,'b');
+ q=q.replace(/^(ø|h)/,'ø').replace(/^(maj|Maj|MA|M|\^|Δ|△)(?=\d|#|b|$)/,'△').replace(/^(min|m|-)(?!aj)/,'−').replace(/^−(maj|Maj|\^|Δ|M)/,'−△').replace(/^(dim|o|°)/,'°').replace(/^(aug|\+)/,'+');
+ if(q==='ø')q='ø7';
+ q=q.replace(/#/g,'♯').replace(/b(?=\d)/g,'♭');
+ const bs=m[4]?m[4].toUpperCase()+(/[#♯]/.test(m[5])?'♯':m[5]?'♭':''):'';
+ return`<span class="ch"><span class="cr">${m[1].toUpperCase()}</span>${acc?`<span class="cacc">${acc}</span>`:''}${q?`<sup>${esc(q)}</sup>`:''}${bs?`<span class="cbass">/${bs}</span>`:''}</span>`}
 function paintImpro(){
  const L=CL.list,i=L.length?st.ci%L.length:-1;
- let k=0;$('#bars').innerHTML=CL.bars.map(cs=>`<div class="bar">${cs.map(c=>{const idx=k++;return`<button data-i="${idx}" aria-pressed="${st.impro&&idx===i}" class="${st.impro&&st.inext&&L.length>1&&idx===(i+1)%L.length?'nx':''}">${esc(c.txt)}</button>`}).join('')}</div>`).join('');
+ let k=0;const nb=CL.bars.length,bx=$('#bars');bx.className='ireal';
+ bx.innerHTML=CL.bars.map((cs,bi)=>{const cur=st.impro&&cs.some((_,j)=>k+j===i);let inner=cs.map((c,j)=>{const idx=k++,nx=st.impro&&st.inext&&L.length>1&&idx===(i+1)%L.length;return`<button data-i="${idx}" aria-label="${esc(c.txt)}" aria-pressed="${st.impro&&idx===i}" class="${nx?'nx':''}">${cs.rep?(j===0?REPSIGN:''):chordHTML(c.txt)}</button>`}).join('');
+  return`<div class="ib${bi===0?' first':''}${bi===nb-1?' final':''}${bi%4===3?' eol':''}${cur?' cur':''}">${cs.sec?`<span class="sec">${cs.sec}</span>`:''}${bi===0?`<span class="ts">${st.bpb}<br>4</span>`:''}<div class="ibc">${inner}</div></div>`}).join('');
  $('#imsg').textContent=CL.bad.length?'No reconocí: '+CL.bad.join(', '):(L.length?`${CL.bars.length} compases, ${L.length} acordes. Toca un acorde para ver qué notas usar.`:'Escribe o importa una progresión.');
  if(i<0||!st.impro){$('#idet').innerHTML='';return}
  const {c,nm}=chordScale(i),R=parseRoot(c.root),sc=SCALES.find(s=>s.n===nm)||SCALES[0],ds=sc.d.split(' ').map(parseDeg),n=L[(i+1)%L.length];
  const tones=c.tones.map(t=>{const d=ds.find(d=>d.semis===t);return d?spell(R,d):pcName((R.pc+t)%12)});
- $('#idet').innerHTML=`<div><div class="nm">Compás ${c.bar+1}</div><div class="big">${esc(c.txt)}</div><div class="nm">Siguiente: ${esc(n.txt)}</div></div>
+ $('#idet').innerHTML=`<div><div class="nm">Compás ${c.bar+1}</div><div class="big">${chordHTML(c.txt)}</div><div class="nm">Siguiente: <span class="small-ch">${chordHTML(n.txt)}</span></div></div>
  <label class="f">Escala sobre este acorde<select id="iscale">${FAMS[c.fam].map(x=>`<option ${x===nm?'selected':''}>${x}</option>`).join('')}<optgroup label="Todas">${SCALES.map(s=>`<option value="${s.n}">${s.n}</option>`).join('')}</optgroup></select></label>
  <div><div class="nm">Notas del acorde</div><b>${tones.join(' – ')}</b><div class="nm" style="margin-top:4px">Notas guía: ${guideText(c,n)}</div><div class="nm" style="margin-top:4px">Escala: ${ds.map(d=>spell(R,d)).join(' ')}</div></div>`;
 }
@@ -1352,6 +1365,30 @@ details.more summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:
 label:has(> #style){display:none}
 .mixsty select{font-weight:700}
 button.mtxt{background:transparent;border:0;color:#fff;text-align:left;cursor:pointer;padding:0;font:inherit}
+/* grilla estilo iReal */
+#bars.ireal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;border:0;background:#FBF9F3;border-radius:14px;padding:16px 14px 10px 20px;color:#111;row-gap:16px;box-shadow:inset 0 0 0 1px #E6E0D2}
+.ib{position:relative;border-left:1.6px solid #111;min-height:62px;display:flex;align-items:stretch}
+.ib.eol,.ib.final{border-right:1.6px solid #111}
+.ib.first{border-left:4px solid #111;padding-left:3px}
+.ib.first::before{content:"";position:absolute;left:3px;top:0;bottom:0;width:1.6px;background:#111}
+.ib.final{border-right:5px solid #111}
+.ib.final::after{content:"";position:absolute;right:4px;top:0;bottom:0;width:1.6px;background:#111}
+.ib.cur{background:rgba(201,72,11,.10)}
+.ibc{flex:1;display:flex;align-items:center;justify-content:space-around;min-width:0}
+.ib .ts{position:absolute;left:8px;top:50%;transform:translateY(-50%);font:700 15px/1 "Barlow Condensed",sans-serif;text-align:center}
+.ib.first .ibc{padding-left:16px}
+.ib .sec{position:absolute;left:-13px;top:-13px;width:22px;height:22px;border:1.6px solid #111;background:#FBF9F3;display:grid;place-items:center;font:700 14px/1 "Barlow Condensed",sans-serif;z-index:1}
+.ib button{flex:1;min-width:0;min-height:52px;border:0;background:transparent;color:#111;cursor:pointer;padding:0 2px;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.ib button[aria-pressed=true]{background:rgba(201,72,11,.2)!important;color:#111!important;box-shadow:inset 0 0 0 2px #C9480B}
+.ib button.nx{box-shadow:inset 0 0 0 1.6px #C9480B;border:0!important}
+.ch{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:27px;line-height:1;white-space:nowrap;letter-spacing:-.2px}
+.ch .cacc{font-size:.62em;vertical-align:.62em;margin-left:1px}
+.ch sup{font-size:.56em;font-weight:600;vertical-align:.78em;margin-left:1px;letter-spacing:0}
+.ch .cbass{font-size:.6em;font-weight:600;margin-left:1px;vertical-align:-.15em}
+.rsign{width:32px;height:24px;color:#111}
+.idet .big .ch{font-size:44px;color:var(--ink)}
+.small-ch .ch{font-size:16px;color:var(--ink)}
+@media(max-width:600px){#bars.ireal{padding:14px 8px 8px 16px;row-gap:14px}.ch{font-size:19px}.ib{min-height:50px}.ib button{min-height:44px}.ib.first .ibc{padding-left:12px}.ib .ts{font-size:12px;left:5px}.rsign{width:24px;height:18px}}
 </style>
 </body>
 </html>
