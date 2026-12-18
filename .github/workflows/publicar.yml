@@ -43,19 +43,32 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Recuperar la llave de firma
+        id: llave
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "Falta el secreto KEYSTORE_BASE64 (ver README)"; exit 1; fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/estudio-guitarra.keystore
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Falta el secreto KEYSTORE_BASE64: se compila una prueba sin publicar (ver README)."
+            echo "firmar=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/estudio-guitarra.keystore
+            echo "firmar=si" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Compilar (prueba sin firma)
+        if: steps.llave.outputs.firmar == 'no'
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
       - name: Compilar
+        if: steps.llave.outputs.firmar == 'si'
         working-directory: android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: gradle assembleRelease --no-daemon
       - name: Preparar archivo
+        if: steps.llave.outputs.firmar == 'si'
         run: cp android/app/build/outputs/apk/release/app-release.apk EstudioGuitarra.apk
       - name: Crear Release
+        if: steps.llave.outputs.firmar == 'si'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
