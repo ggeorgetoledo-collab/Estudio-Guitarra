@@ -1,5 +1,5 @@
 // Modo sin conexión: muestra lo último guardado y busca la versión nueva en segundo plano.
-const CACHE = 'mastil-v1';
+const CACHE = 'mastil-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
