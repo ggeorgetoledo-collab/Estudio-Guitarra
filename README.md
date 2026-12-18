@@ -10,7 +10,7 @@ Explorador de escalas para guitarra con:
 
 ## Créditos de sonido
 
-Los instrumentos de la banda (piano, piano eléctrico, guitarra jazz, guitarra nylon, vibráfono, órgano, cuerdas, contrabajo y bajo eléctrico) son muestras de **FluidR3_GM** (Frank Wen), licencia [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/), tomadas de [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) de Benjamin Gleitzman. Se recortaron, se pasaron a mono y se dejó una nota cada tercera menor (`web/sonidos/`). La batería se sintetiza en el navegador.
+Los instrumentos de la banda (piano, piano eléctrico, guitarra jazz, guitarra nylon, vibráfono, órgano, cuerdas, contrabajo y bajo eléctrico) son muestras de **FluidR3_GM** (Frank Wen), licencia [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/), tomadas de [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) de Benjamin Gleitzman. Se recortaron, se pasaron a mono y se dejó una nota cada tercera menor (`web/sonidos/`). La batería usa muestras de **GeneralUser GS** v2.0.3 de S. Christian Collins ([repositorio](https://github.com/mrbumpy409/GeneralUser-GS), licencia GeneralUser GS v2.0, que permite su uso y redistribución): kits Jazz, Brush y Standard, extraídos golpe a golpe con FluidSynth y convertidos a MP3 (`web/sonidos/bateria/`).
 
 ## Cómo se actualiza
 

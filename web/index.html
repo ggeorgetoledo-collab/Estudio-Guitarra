@@ -309,7 +309,7 @@ footer{padding:30px 0 40px;color:var(--mut);font-size:14px}
  <button id="mloop" class="mbtn" aria-label="Repetir" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a7 7 0 0 1 12-5l2 2M20 12a7 7 0 0 1-12 5l-2-2"/><path d="M18 4v5h-5M6 20v-5h5"/></svg></button>
  <a href="#banda" class="mbtn" aria-label="Ajustes de la banda"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/></svg></a>
 </div>
-<footer class="wrap" data-view="escalas banda">Mástil · herramienta de práctica. Instrumentos de la banda: muestras de FluidR3_GM (Frank Wen), licencia <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, en la versión de <a href="https://github.com/gleitz/midi-js-soundfonts">midi-js-soundfonts</a> de Benjamin Gleitzman, recortadas y convertidas a mono. La batería y la guitarra solista se sintetizan en el navegador.</footer>
+<footer class="wrap" data-view="escalas banda">Mástil · herramienta de práctica. Instrumentos de la banda: muestras de FluidR3_GM (Frank Wen), licencia <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, en la versión de <a href="https://github.com/gleitz/midi-js-soundfonts">midi-js-soundfonts</a> de Benjamin Gleitzman, recortadas y convertidas a mono. Batería: muestras de <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> de S. Christian Collins (licencia GeneralUser GS v2.0), baterías Jazz, Brush y Standard. La guitarra solista se sintetiza en el navegador.</footer>
 
 <script>
 {
@@ -746,29 +746,37 @@ const DR={
  brush:(t,v,b)=>{const n=noiseSrc(t,.45),f=filt('bandpass',3200,.6);n.connect(f);env(f,t,v*.22,.3,.06).connect(b)},
  btap:(t,v,b)=>{const n=noiseSrc(t,.15),f=filt('bandpass',2600,.8);n.connect(f);env(f,t,v*.4,.1).connect(b)},
  shaker:(t,v,b)=>{const n=noiseSrc(t,.1),f=filt('highpass',6000);n.connect(f);env(f,t,v*.18,.05,.012).connect(b)},
+ cowbell:(t,v,b)=>metal(t,v*.25,.12,700,b),bell:(t,v,b)=>metal(t,v*.15,.8,3000,b),crash:(t,v,b)=>metal(t,v*.2,1.4,4000,b),conga:(t,v,b)=>DR.tom(t,v*.8,b),
  tom:(t,v,b)=>{const o=ctx.createOscillator();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(110,t+.2);o.start(t);o.stop(t+.35);srcs.push(o);env(o,t,v*.6,.3).connect(b)}};
 /* estilos: grilla de batería (x normal, X acento, o suave), bajo y acompañamiento */
 const STY={
- swing:{n:'Swing medio',m:4,g:3,ci:'piano',bi:'contrabajo',bass:'walk',comp:'swing',v:'rootless',dr:{ride:'X..x.xX..x.x',hhp:'...x.....x..',kick:'o..o..o..o..'}},
+ swing:{n:'Swing medio',m:4,g:3,ci:'piano',bi:'contrabajo',bass:'walk',comp:'swing',v:'rootless',dr:{ride:'X..x.xX..x.xX..x.xX..x.x',hhp:'...x.....x.....x.....x..',kick:'o..o..o..o..o..o..o..o..',snare:'..............o.......o.'}},
  up:{n:'Swing rápido',m:4,g:3,ci:'piano',bi:'contrabajo',bass:'walk',comp:'swingUp',v:'rootless',dr:{ride:'X..x.xX..x.x',hhp:'...x.....x..'}},
  two:{n:'Swing a dos (two-feel)',m:4,g:3,ci:'guitarra',bi:'contrabajo',bass:'two',comp:'swing',v:'rootless',dr:{ride:'X..x.xX..x.x',hhp:'...x.....x..',rim:'.........o..'}},
- ballad:{n:'Balada jazz (escobillas)',m:4,g:3,ci:'piano',bi:'contrabajo',bass:'two',comp:'ballad',v:'rootless',dr:{brush:'x.....x.....',btap:'...x.....x..',hhp:'...x.....x..'}},
+ ballad:{n:'Balada jazz (escobillas)',m:4,g:3,ci:'piano',bi:'contrabajo',bass:'two',comp:'ballad',v:'rootless',dr:{brush:'x..x..x..x..',btap:'...x.o...x.o',hhp:'...x.....x..',kick:'o.....o.....'}},
  waltz:{n:'Vals jazz (3/4)',m:3,g:3,ci:'piano',bi:'contrabajo',bass:'walk',comp:'waltz',v:'rootless',dr:{ride:'X..x.xx..',hhp:'...x..x..',kick:'o........'}},
  bossa:{n:'Bossa nova',m:4,g:4,ci:'nylon',bi:'contrabajo',bass:'bossa',comp:'bossa',v:'rootless',dr:{rim:'x..x..x...x..x....x..x...x..x...',shaker:'xoxoxoxoxoxoxoxoxoxoxoxoxoxoxoxo',kick:'x..xx..xx..xx..xx..xx..xx..xx..x'}},
- samba:{n:'Samba',m:4,g:4,ci:'guitarra',bi:'bajo',bass:'samba',comp:'samba',v:'triad7',dr:{shaker:'XxxxXxxxXxxxXxxx',kick:'x...X...x...X...',rim:'x..x..x...x.x...'}},
- latin:{n:'Latin (son cubano)',m:4,g:2,ci:'piano',bi:'bajo',bass:'tumbao',comp:'montuno',v:'triad7',dr:{clave:'..x.x...x..x..x.',hh:'xoxoxoxoxoxoxoxo',kick:'...x...x...x...x',tom:'......x.......x.'}},
+ samba:{n:'Samba',m:4,g:4,ci:'guitarra',bi:'bajo',bass:'samba',comp:'samba',v:'triad7',dr:{shaker:'XxxxXxxxXxxxXxxx',kick:'x...X...x...X...',rim:'x..x..x...x.x...',conga:'..x...x...x...xx'}},
+ latin:{n:'Latin (son cubano)',m:4,g:2,ci:'piano',bi:'bajo',bass:'tumbao',comp:'montuno',v:'triad7',dr:{clave:'..x.x...x..x..x.',cowbell:'x.x.x.x.x.x.x.x.',conga:'..ox..ox..ox..ox',kick:'...x...x...x...x'}},
  pop:{n:'Pop',m:4,g:2,ci:'piano',bi:'bajo',bass:'pop',comp:'pop',v:'triad7',dr:{kick:'x...x.x.',snare:'..X...X.',hh:'xoxoxoxo'}},
  balpop:{n:'Balada pop',m:4,g:2,ci:'piano',bi:'bajo',bass:'ballad',comp:'arp',v:'triad7',dr:{kick:'x.....x.',rim:'..x...x.',hh:'x.x.x.x.'}},
- rock:{n:'Rock',m:4,g:2,ci:'guitarra',bi:'bajo',bass:'rock',comp:'rock',v:'power',dr:{kick:'x...xx..',snare:'..X...X.',hh:'XxXxXxXx'}},
+ rock:{n:'Rock',m:4,g:2,ci:'guitarra',bi:'bajo',bass:'rock',comp:'rock',v:'power',dr:{kick:'x...xx..x...xx..',snare:'..X...X...X...X.',hh:'XxXxXxXxXxXxXxXx'}},
  funk:{n:'Funk',m:4,g:4,ci:'rhodes',bi:'bajo',bass:'funk',comp:'funk',v:'rootless',dr:{kick:'x.....x...x.....',snare:'....X..o.o..X..o',hh:'XxxxXxxxXxxxXxxx'}},
- shuffle:{n:'Blues shuffle',m:4,g:3,ci:'organo',bi:'bajo',bass:'boogie',comp:'shuffle',v:'triad7',dr:{ride:'x.xx.xx.xx.x',snare:'...X.....X..',kick:'x.....x.....'}},
+ shuffle:{n:'Blues shuffle',m:4,g:3,ci:'organo',bi:'bajo',bass:'boogie',comp:'shuffle',v:'triad7',dr:{hh:'x.xx.xx.xx.x',snare:'...X.....X..',kick:'x.....x.....'}},
  reggae:{n:'Reggae',m:4,g:2,ci:'organo',bi:'bajo',bass:'reggae',comp:'skank',v:'triad7',dr:{kick:'....x...',rim:'....x...',hh:'x.x.x.x.'}},
  gospel:{n:'Gospel 6/8 (balada)',m:4,g:3,ci:'organo',bi:'bajo',bass:'ballad',comp:'gospel',v:'triad7',dr:{kick:'x.....x.....',snare:'......X.....',hh:'xxxxxxxxxxxx'}}};
 let DRB=null;
 async function renderDrums(){if(DRB)return;const main=ctx,sr=main.sampleRate,jobs=[];DRB={};
  for(const k of Object.keys(DR)){const off=new OfflineAudioContext(1,Math.ceil(sr*1.1),sr);ctx=off;try{DR[k](0,1,off.destination)}finally{ctx=main}jobs.push(off.startRendering().then(b=>{DRB[k]=b}))}
  await Promise.all(jobs);srcs=[]}
-function drum(k,t,v,bus){const b=DRB&&DRB[k];if(!b){DR[k](t,v,bus);return}const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(bus);s.start(t);srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s)}}
+const DKIT=s=>({swing:'jazz',up:'jazz',two:'jazz',waltz:'jazz',shuffle:'jazz',ballad:'escobillas'})[s]||'estandar';
+const DSMP={},DSMPL={};
+function loadDrums(){const kit=DKIT(st.style),sty=STY[st.style]||STY.swing;DSMP[kit]=DSMP[kit]||{};
+ return Promise.all(Object.keys(sty.dr).map(async k=>{const key=kit+'/'+k;if(DSMP[kit][k]||DSMPL[key])return;DSMPL[key]=1;
+  try{const r=await fetch(`sonidos/bateria/${kit}/${k}.mp3`);if(r.ok)DSMP[kit][k]=await ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}}))}
+function drum(k,t,v,bus){const sb=DSMP[DKIT(st.style)]&&DSMP[DKIT(st.style)][k];
+ if(sb){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=sb;g.gain.value=v*1.5;s.connect(g).connect(bus);s.start(t);srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s)};return}
+ const b=DRB&&DRB[k];if(!b){DR[k](t,v,bus);return}const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(bus);s.start(t);srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s)}}
 const COMP={
  swing:[[[0,1.2,.6],[2.67,.4,.5]],[[.67,.3,.5],[2,.8,.55]],[[1.67,.6,.55],[3,.6,.5]],[[0,.4,.55],[1.67,.4,.5],[3.67,.3,.45]],[[1,.5,.5],[3.67,.4,.5]]],
  swingUp:[[[0,.4,.5],[2.67,.3,.45]],[[1.67,.3,.5]],[[.67,.3,.45],[3,.4,.45]]],
@@ -839,7 +847,7 @@ function bandSeq(seq,Ts,spb){
    const T=Ts+beat*spb+hum(),strum=/guitarra|nylon/.test(ci)?.018:0;vc.forEach((mm,j)=>inst(ci,mm,T+j*strum,d*spb,v*(.9+Math.random()*.2)*(vc.length>2?.75:1),bC))})}}
 }
 function chordFromBacking(c){return{pc:((c.r%12)+12)%12,tones:[...new Set(c.iv.map(x=>x%12))].sort((a,b)=>a-b),fam:c.iv.includes(13)?'alt':'dom',txt:c.n}}
-async function loadBand(){ensure();await renderDrums();const sty=STY[st.style]||STY.swing,need=[st.compI==='auto'?sty.ci:st.compI,st.bassI==='auto'?sty.bi:st.bassI];
+async function loadBand(){ensure();await renderDrums();await loadDrums();const sty=STY[st.style]||STY.swing,need=[st.compI==='auto'?sty.ci:st.compI,st.bassI==='auto'?sty.bi:st.bassI];
  const pend=need.filter(k=>!SMP[k]&&SMPL[k]!==null);if(pend.length){$('#now').textContent='Cargando sonidos…';await Promise.all(need.map(loadInst));$('#now').textContent=''}}
 function timer(t,fn){timers.push(setTimeout(fn,Math.max(0,(t-ctx.currentTime)*1000)))}
 function hit(e){document.querySelectorAll('#fb .hit').forEach(x=>x.classList.remove('hit'));if(e){const d=document.getElementById(`n${e.s}_${e.f}`);if(d)d.classList.add('hit')}}
