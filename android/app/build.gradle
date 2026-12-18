@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// GitHub Actions entrega el número de compilación y el nombre del repositorio.
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+def repo = System.getenv('GITHUB_REPOSITORY') ?: 'ggeorgetoledo-collab/Estudio-Guitarra'
+def owner = repo.split('/')[0].toLowerCase()
+def name = repo.split('/')[1]
+def pageUrl = System.getenv('PAGE_URL') ?: "https://${owner}.github.io/${name}/"
+
+android {
+    namespace 'cl.estudioguitarra'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'cl.estudioguitarra.mastil'
+        minSdk 24
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.${runNumber}"
+        buildConfigField 'String', 'PAGE_URL', "\"${pageUrl}\""
+        buildConfigField 'String', 'REPO', "\"${repo}\""
+    }
+
+    signingConfigs {
+        release {
+            // Llave propia del proyecto: debe ser siempre la misma para que el APK nuevo se instale sobre el anterior.
+            // La llave llega desde los secretos del repositorio (ver README).
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'estudio-guitarra.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias System.getenv('KEY_ALIAS') ?: 'mastil'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
