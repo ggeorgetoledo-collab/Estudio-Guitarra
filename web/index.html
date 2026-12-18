@@ -125,7 +125,8 @@ select,input[type=text],input[type=number]{min-height:44px;font-size:16px;border
 input[type=range]{accent-color:var(--cy);width:110px}
 </style>
 <section class="card" id="player" data-view="banda">
- <h2 style="margin-bottom:12px">Banda y reproducción</h2>
+ <h2 style="margin-bottom:2px">Banda y reproducción</h2>
+ <p class="hint" style="margin:0 0 12px">Versión 1.10 · batería grabada (GeneralUser GS)</p>
  <div class="player">
   <button class="play" id="play" aria-label="Reproducir"><svg id="pico" width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="#fff"/></svg></button>
   <button class="btn" id="cycle">Recorrer las posiciones</button>
@@ -307,7 +308,7 @@ footer{padding:30px 0 40px;color:var(--mut);font-size:14px}
  <div class="mtxt"><b id="mtitle">Escala</b><span id="msub"></span></div>
  <div class="mtempo"><button id="mtm" aria-label="Más lento">−</button><span id="mbpm">120</span><button id="mtp" aria-label="Más rápido">+</button></div>
  <button id="mloop" class="mbtn" aria-label="Repetir" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a7 7 0 0 1 12-5l2 2M20 12a7 7 0 0 1-12 5l-2-2"/><path d="M18 4v5h-5M6 20v-5h5"/></svg></button>
- <a href="#banda" class="mbtn" aria-label="Ajustes de la banda"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/></svg></a>
+ <button id="mband" class="mbtn wide" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/></svg><span>Banda</span></button>
 </div>
 <footer class="wrap" data-view="escalas banda">Mástil · herramienta de práctica. Instrumentos de la banda: muestras de FluidR3_GM (Frank Wen), licencia <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, en la versión de <a href="https://github.com/gleitz/midi-js-soundfonts">midi-js-soundfonts</a> de Benjamin Gleitzman, recortadas y convertidas a mono. Batería: muestras de <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a> de S. Christian Collins (licencia GeneralUser GS v2.0), baterías Jazz, Brush y Standard. La guitarra solista se sintetiza en el navegador.</footer>
 
@@ -335,9 +336,10 @@ const EXS={run:{p:[0]},g3:{p:[0,1,2]},g4:{p:[0,1,2,3]},i2:{p:[0,2]},i3:{p:[0,3]}
 const EXNAME={run:'Escala completa',g3:'Grupos de 3',g4:'Grupos de 4',i2:'Terceras',i3:'Cuartas',i4:'Quintas',i5:'Sextas',i6:'Séptimas',i7:'Octavas',i8:'Novenas',tri:'Tríadas',sev:'Cuatríadas',groppo:'Groppo',circolo:'Circolo mezzo',tirata:'Tirata',camp:'Campanella',pedal:'Nota pedal'};
 const RHNAME={1:'Negras',2:'Corcheas',sw:'Corcheas con swing',3:'Tresillos',4:'Semicorcheas',6:'Seisillos',8:'Fusas',mix:'Mixto'};
 
-const DEF={root:'A',scale:SCALES.findIndex(s=>s.n.startsWith('Alterada')),tuning:0,custom:'E2 A2 D3 G3 B3 E4',frets:22,nota:'en',spell:'auto',sys:'all',pos:0,label:'note',dim:true,lefty:false,mode:'solo',backing:'toV',bpm:120,metro:false,count:true,loop:false,vol:80,ex:'run',dir:'both',rh:'2',art:'pick',ctype:'sev',chord:null,prog:'| Dm7 | G7 | C^7 | % |\n| Eh7 | A7alt | D-7 | % |',impro:false,ci:0,zone:'all',imode:'scale',icomp:true,inext:true,bpb:4,ovr:{},style:'swing',compI:'auto',bassI:'auto',vDr:70,vBs:85,vCp:70,ptab:'arp',srcm:'deg',sdeg:0,schord:'Cmaj7',tz:'5-9',atype:'sev',afrom:0,vt:'d2',vs:'all',vinv:'all',vsel:null,lt:'d2',ls:'all',cmpA:{k:'scale',r:'C',s:3,c:'Cmaj7'},cmpB:{k:'scale',r:'C',s:5,c:'C7'}};
+const DEF={root:'A',scale:SCALES.findIndex(s=>s.n.startsWith('Alterada')),tuning:0,custom:'E2 A2 D3 G3 B3 E4',frets:22,nota:'en',spell:'auto',sys:'all',pos:0,label:'note',dim:true,lefty:false,mode:'band',backing:'toV',bpm:120,metro:false,count:true,loop:false,vol:80,ex:'run',dir:'both',rh:'2',art:'pick',ctype:'sev',chord:null,prog:'| Dm7 | G7 | C^7 | % |\n| Eh7 | A7alt | D-7 | % |',impro:false,ci:0,zone:'all',imode:'scale',icomp:true,inext:true,bpb:4,ovr:{},style:'swing',compI:'auto',bassI:'auto',vDr:70,vBs:85,vCp:70,ptab:'arp',srcm:'deg',sdeg:0,schord:'Cmaj7',tz:'5-9',atype:'sev',afrom:0,vt:'d2',vs:'all',vinv:'all',vsel:null,lt:'d2',ls:'all',cmpA:{k:'scale',r:'C',s:3,c:'Cmaj7'},cmpB:{k:'scale',r:'C',s:5,c:'C7'}};
 let st={...DEF};
 try{Object.assign(st,JSON.parse(localStorage.getItem('mastil-v1')||'{}'))}catch(e){}
+if((st.ver|0)<10){st.mode='band';st.icomp=true;st.ver=10}
 const save=()=>{try{localStorage.setItem('mastil-v1',JSON.stringify(st))}catch(e){}};
 
 /* ---------- teoría ---------- */
@@ -771,11 +773,12 @@ async function renderDrums(){if(DRB)return;const main=ctx,sr=main.sampleRate,job
  await Promise.all(jobs);srcs=[]}
 const DKIT=s=>({swing:'jazz',up:'jazz',two:'jazz',waltz:'jazz',shuffle:'jazz',ballad:'escobillas'})[s]||'estandar';
 const DSMP={},DSMPL={};
+const DGAIN={kick:.95,snare:.6,rim:.55,hh:.32,hhp:.38,hho:.3,ride:.42,bell:.35,crash:.4,tom:.55,shaker:.22,clave:.45,cowbell:.28,conga:.5,brush:.55,btap:.5,bslap:.45};
 function loadDrums(){const kit=DKIT(st.style),sty=STY[st.style]||STY.swing;DSMP[kit]=DSMP[kit]||{};
  return Promise.all(Object.keys(sty.dr).map(async k=>{const key=kit+'/'+k;if(DSMP[kit][k]||DSMPL[key])return;DSMPL[key]=1;
   try{const r=await fetch(`sonidos/bateria/${kit}/${k}.mp3`);if(r.ok)DSMP[kit][k]=await ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}}))}
 function drum(k,t,v,bus){const sb=DSMP[DKIT(st.style)]&&DSMP[DKIT(st.style)][k];
- if(sb){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=sb;g.gain.value=v*1.5;s.connect(g).connect(bus);s.start(t);srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s)};return}
+ if(sb){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=sb;g.gain.value=v*(DGAIN[k]??.5);s.connect(g).connect(bus);s.start(t);srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s)};return}
  const b=DRB&&DRB[k];if(!b){DR[k](t,v,bus);return}const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(bus);s.start(t);srcs.push(s);s.onended=()=>{srcs=srcs.filter(x=>x!==s)}}
 const COMP={
  swing:[[[0,1.2,.6],[2.67,.4,.5]],[[.67,.3,.5],[2,.8,.55]],[[1.67,.6,.55],[3,.6,.5]],[[0,.4,.55],[1.67,.4,.5],[3.67,.3,.45]],[[1,.5,.5],[3.67,.4,.5]]],
@@ -1098,7 +1101,7 @@ function updateMini(){const v=document.body.dataset.view||'escalas',sty=(STY[st.
  else if(v==='arpegios'||v==='comparar'){t={arp:'Tocar el arpegio',voi:'Tocar los voicings',lead:'Tocar la conducción',cmp:'Tocar el arpegio'}[st.ptab]||'Tocar'}
  else if(v==='banda'){t='Ejercicio con la banda'}
  else{const S=info();t=`${EXNAME[st.ex]} · ${spell(S.root,parseDeg('1'))} ${S.sc.n.replace(/ \(.*/,'')}`}
- $('#mtitle').textContent=t;$('#msub').textContent=s;$('#mbpm').textContent=st.bpm;$('#mloop').setAttribute('aria-pressed',!!st.loop)}
+ $('#mtitle').textContent=t;$('#msub').textContent=s;$('#mbpm').textContent=st.bpm;$('#mloop').setAttribute('aria-pressed',!!st.loop);$('#mband').setAttribute('aria-pressed',v==='improvisar'?!!st.icomp:st.mode==='band');$('#mband').setAttribute('aria-label',(v==='improvisar'?st.icomp:st.mode==='band')?'Banda activada':'Banda desactivada')}
 function miniPlay(){if(playing){stop();return}const v=document.body.dataset.view;
  if(v==='improvisar'){follow();return}
  if(v==='arpegios'||v==='comparar'){const id={arp:'#aplay',voi:'#vplay',lead:'#lplay'}[st.ptab];if(id){$(id).click();return}if(st.ptab==='cmp'){st.ptab='arp'}}
@@ -1119,6 +1122,7 @@ function start(d){
  $('#mplay').addEventListener('click',miniPlay);
  $('#mtm').addEventListener('click',()=>{st.bpm=Math.max(30,st.bpm-5);$('#bpm').value=st.bpm;save();updateMini()});
  $('#mtp').addEventListener('click',()=>{st.bpm=Math.min(300,st.bpm+5);$('#bpm').value=st.bpm;save();updateMini()});
+ $('#mband').addEventListener('click',()=>{const on=!(document.body.dataset.view==='improvisar'?st.icomp:st.mode==='band');st.mode=on?'band':'solo';st.icomp=on;setSeg('mode',st.mode);$('#icomp').checked=on;save();updateMini();if(playing){stop();miniPlay()}});
  $('#mloop').addEventListener('click',()=>{st.loop=!st.loop;$('#loop').checked=st.loop;save();updateMini()});
  $('#mmap').addEventListener('click',e=>{const sv=e.target.closest('svg');if(!sv||st.sys==='all')return;const r=sv.getBoundingClientRect(),f=(e.clientX-r.left)/r.width*(st.frets+1);const S=info(),P=positions(st.sys,S,strings(),st.frets);let best=0,bd=99;P.forEach((p,i)=>{const fr=p.notes.map(n=>n.f),c=(Math.min(...fr)+Math.max(...fr))/2;if(Math.abs(c-f)<bd){bd=Math.abs(c-f);best=i}});st.pos=best;render()});
  let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawBoard,150)});
@@ -1209,6 +1213,8 @@ if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{navi
 .mbtn{width:40px;height:40px;border-radius:12px;border:0;background:#24322F;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
 .mbtn svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mbtn[aria-pressed=true]{background:var(--cy)}
+.mbtn.wide{width:auto;display:flex;gap:6px;padding:0 10px;font-weight:700;font-size:13px}
+@media(max-width:400px){.mbtn.wide span{display:none}.mbtn.wide{width:40px;padding:0;justify-content:center}}
 main.wrap{padding-bottom:170px}
 footer{padding-bottom:170px!important}
 body[data-view] [data-view]{display:none}
