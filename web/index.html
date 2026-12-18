@@ -126,7 +126,9 @@ input[type=range]{accent-color:var(--cy);width:110px}
 </style>
 <section class="card" id="player" data-view="banda">
  <h2 style="margin-bottom:2px">Banda y reproducción</h2>
- <p class="hint" style="margin:0 0 12px">Versión 1.11 · batería grabada y mezclador</p>
+ <p class="hint" style="margin:0 0 12px">Versión 1.12 · estilos, batería grabada y mezclador</p>
+ <h3 style="margin:4px 0 8px;font-size:16px">Estilo</h3>
+ <div class="stycards" id="stycards" role="radiogroup" aria-label="Estilo de la banda"></div>
  <div class="player">
   <button class="play" id="play" aria-label="Reproducir"><svg id="pico" width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="#fff"/></svg></button>
   <button class="btn" id="cycle">Recorrer las posiciones</button>
@@ -151,6 +153,7 @@ input[type=range]{accent-color:var(--cy);width:110px}
   <label class="f">Bajo<select id="bassI"></select></label>
  </div>
  <div id="mixhome"><div id="mixer" class="mixer">
+  <label class="f mixsty">Estilo de la banda<select id="style2"></select></label>
   <div class="mixhead"><h3>Mezclador</h3><div class="mixpre" id="mixpre"></div></div>
   <div id="mixrows"></div>
  </div></div>
@@ -307,7 +310,7 @@ footer{padding:30px 0 40px;color:var(--mut);font-size:14px}
 </main>
 <div id="mini" role="region" aria-label="Reproductor">
  <button id="mplay" class="mplay" aria-label="Reproducir"><svg id="mpico" width="20" height="20" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="#fff"/></svg></button>
- <div class="mtxt"><b id="mtitle">Escala</b><span id="msub"></span></div>
+ <button class="mtxt" id="mtxt" aria-label="Cambiar estilo y mezcla"><b id="mtitle">Escala</b><span id="msub"></span></button>
  <div class="mtempo"><button id="mtm" aria-label="Más lento">−</button><span id="mbpm">120</span><button id="mtp" aria-label="Más rápido">+</button></div>
  <button id="mloop" class="mbtn" aria-label="Repetir" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a7 7 0 0 1 12-5l2 2M20 12a7 7 0 0 1-12 5l-2-2"/><path d="M18 4v5h-5M6 20v-5h5"/></svg></button>
  <button id="mmix" class="mbtn" aria-label="Abrir el mezclador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="13" width="4" height="3" rx="1" fill="#fff"/><rect x="10" y="7" width="4" height="3" rx="1" fill="#fff"/><rect x="16" y="11" width="4" height="3" rx="1" fill="#fff"/></svg></button>
@@ -723,6 +726,11 @@ let meterRaf=0;
 function meters(){cancelAnimationFrame(meterRaf);if(!ctx||!BUS.dr)return;const buf=new Float32Array(512);
  const loop=()=>{MXC.forEach(([k])=>{const el=document.getElementById('lv_'+k);if(!el)return;BUS[k].an.getFloatTimeDomainData(buf);let pk=0;for(let i=0;i<buf.length;i++)pk=Math.max(pk,Math.abs(buf[i]));const db=pk>0?20*Math.log10(pk):-99;el.style.width=Math.max(0,Math.min(100,(db+48)/48*100))+'%';el.className=db>-3?'hot':''});
   if(playing)meterRaf=requestAnimationFrame(loop);else MXC.forEach(([k])=>{const el=document.getElementById('lv_'+k);if(el)el.style.width='0%'})};loop()}
+const STYD={swing:'jazz · 4/4',up:'jazz rápido',two:'jazz · bajo en 2',ballad:'jazz lento',waltz:'jazz · 3/4',bossa:'brasileño',samba:'brasileño',latin:'cubano · clave',pop:'corcheas',balpop:'lento',rock:'corcheas',funk:'semicorcheas',shuffle:'blues · tresillo',reggae:'one drop',gospel:'6/8 lento'};
+function paintStyles(){$('#stycards').innerHTML=Object.entries(STY).map(([k,s])=>`<button role="radio" aria-checked="${k===st.style}" data-sty="${k}"><b>${s.n}</b><span>${STYD[k]||''}</span></button>`).join('');const s2=$('#style2');if(s2)s2.value=st.style;$('#style').value=st.style}
+function setStyle(k){if(!STY[k])return;st.style=k;const m=STY[k].m;if(m!==st.bpb&&(m===3||st.bpb===3)){st.bpb=m;$('#bpb').value=String(m);parseProg();paintImpro()}
+ if(st.mode!=='band'){st.mode='band';setSeg('mode','band')}st.icomp=true;$('#icomp').checked=true;paintStyles();save();updateMini();
+ if(playing){stop();setTimeout(miniPlay,60)}}
 function openMix(){const s=$('#mixsheet');$('#mixslot').appendChild($('#mixer'));s.hidden=false;meters()}
 function closeMix(){$('#mixhome').appendChild($('#mixer'));$('#mixsheet').hidden=true}
 function ks(m){if(cache[m])return cache[m];const sr=ctx.sampleRate,f=440*2**((m-69)/12),N=Math.max(2,Math.round(sr/f)),len=Math.floor(sr*2.4),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);
@@ -1174,8 +1182,12 @@ function start(d){
  $('#style').innerHTML=Object.entries(STY).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('');
  $('#compI').innerHTML='<option value="auto">Según el estilo</option>'+['piano','rhodes','guitarra','nylon','vibes','organo','cuerdas'].map(k=>`<option value="${k}">${INST[k].n}</option>`).join('');
  $('#bassI').innerHTML='<option value="auto">Según el estilo</option>'+['contrabajo','bajo'].map(k=>`<option value="${k}">${INST[k].n}</option>`).join('');
- ['style','compI','bassI'].forEach(k=>{$('#'+k).value=st[k];$('#'+k).addEventListener('change',e=>{st[k]=e.target.value;if(k==='style'){const m=STY[st.style].m;if(m!==st.bpb&&(m===3||st.bpb===3)){st.bpb=m;$('#bpb').value=String(m);parseProg();paintImpro()}if(st.mode!=='band'){st.mode='band';setSeg('mode','band')}}save()})});
+ ['style','compI','bassI'].forEach(k=>{$('#'+k).value=st[k];$('#'+k).addEventListener('change',e=>{if(k==='style'){setStyle(e.target.value);return}st[k]=e.target.value;if(k==='style'){const m=STY[st.style].m;if(m!==st.bpb&&(m===3||st.bpb===3)){st.bpb=m;$('#bpb').value=String(m);parseProg();paintImpro()}if(st.mode!=='band'){st.mode='band';setSeg('mode','band')}}save()})});
  paintMixer();
+ $('#style2').innerHTML=$('#style').innerHTML;paintStyles();
+ $('#stycards').addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(b)setStyle(b.dataset.sty)});
+ $('#style2').addEventListener('change',e=>setStyle(e.target.value));
+ $('#mtxt').addEventListener('click',openMix);
  $('#mixer').addEventListener('input',e=>{const r=e.target.closest('.mrow');if(e.target.id==='mixvol'){st.vol=+e.target.value;$('#vol').value=st.vol;setVol();e.target.closest('.mrow').querySelector('output').textContent=st.vol;save();return}
   if(!r||!r.dataset.ch)return;const k=r.dataset.ch,a=e.target.dataset.a;if(a==='v'){st.mix[k].v=+e.target.value;r.querySelector('output').textContent=st.mix[k].v}if(a==='p')st.mix[k].p=+e.target.value/100;applyMix();save()});
  $('#mixer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1253,7 +1265,7 @@ footer{padding-bottom:170px!important}
 body[data-view] [data-view]{display:none}
 body[data-view=escalas] [data-view~=escalas],body[data-view=improvisar] [data-view~=improvisar],body[data-view=arpegios] [data-view~=arpegios],body[data-view=comparar] [data-view~=comparar],body[data-view=banda] [data-view~=banda]{display:block}
 body[data-view=escalas] .two[data-view~=escalas]{display:grid}
-@media(max-width:520px){.mtempo button{width:28px}.mtxt span{display:none}}
+@media(max-width:520px){.mtempo button{width:28px}.mtxt b{display:none}.mtxt span{color:#fff;font-weight:700;font-size:13px;white-space:normal;line-height:1.2}#mloop{display:none}}
 @media(min-width:1000px){
  body{padding-left:232px}
  #appnav{top:0;bottom:0;right:auto;width:232px;grid-template-columns:none;display:flex;flex-direction:column;gap:4px;padding:76px 14px 14px;border-top:0;border-right:1px solid var(--line)}
@@ -1330,6 +1342,16 @@ details.more summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:
 .sheetx{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px}
 @media(min-width:1000px){.sheet{align-items:center}.sheetbox{border-radius:24px}}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+.stycards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-bottom:14px}
+.stycards button{min-height:60px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.stycards b{font-size:14px;line-height:1.2}
+.stycards span{font-size:12px;color:var(--mut)}
+.stycards button[aria-checked=true]{border:2px solid var(--cy);background:var(--soft)}
+@media(max-width:600px){.stycards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mixsty{margin:8px 0 10px}
+label:has(> #style){display:none}
+.mixsty select{font-weight:700}
+button.mtxt{background:transparent;border:0;color:#fff;text-align:left;cursor:pointer;padding:0;font:inherit}
 </style>
 </body>
 </html>
