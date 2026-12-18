@@ -6,6 +6,11 @@ Explorador de escalas para guitarra con:
 - Ejercicios con tablatura y PDF.
 - Improvisación sobre progresiones (compatible con iReal Pro vía texto, MusicXML o imagen).
 - Arpegios, voicings (tríadas, shells, drop 2, drop 3, drop 2 y 4, cuartales), conducción de voces y comparación de escalas.
+- Banda de acompañamiento con 15 estilos (swing, swing rápido, two-feel, balada jazz, vals jazz, bossa nova, samba, latin, pop, balada pop, rock, funk, blues shuffle, reggae y gospel) e instrumentos grabados.
+
+## Créditos de sonido
+
+Los instrumentos de la banda (piano, piano eléctrico, guitarra jazz, guitarra nylon, vibráfono, órgano, cuerdas, contrabajo y bajo eléctrico) son muestras de **FluidR3_GM** (Frank Wen), licencia [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/), tomadas de [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) de Benjamin Gleitzman. Se recortaron, se pasaron a mono y se dejó una nota cada tercera menor (`web/sonidos/`). La batería se sintetiza en el navegador.
 
 ## Cómo se actualiza
 
